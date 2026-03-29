@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FEAST — A Culinary Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5EFE0;
+    --warm-white: #FAF7F2;
+    --charcoal: #1A1A18;
+    --deep-brown: #2C1A0E;
+    --rust: #C1440E;
+    --ochre: #D4860A;
+    --sage: #7A8C5E;
+    --terracotta: #B5542A;
+    --gold: #E8B84B;
+    --muted: #8A7E6E;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--rust);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--rust);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.12s ease, top 0.12s ease, width 0.3s, height 0.3s, opacity 0.3s;
+    opacity: 0.6;
+  }
+  .cursor.hovered { width: 20px; height: 20px; background: var(--ochre); }
+  .cursor-ring.hovered { width: 52px; height: 52px; opacity: 0.3; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 56px;
+    backdrop-filter: blur(12px);
+    background: rgba(250,247,242,0.85);
+    border-bottom: 1px solid rgba(193,68,14,0.08);
+    transition: padding 0.4s ease;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--deep-brown);
+  }
+  .nav-logo span { color: var(--rust); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--rust);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--rust); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 0 56px;
+    position: relative;
+    overflow: hidden;
+    background: var(--cream);
+  }
+  .hero-bg-text {
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(120px, 18vw, 260px);
+    font-weight: 900;
+    color: rgba(193,68,14,0.05);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.03em;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 700px; }
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust);
+    border: 1px solid var(--rust);
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 7vw, 100px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    color: var(--deep-brown);
+    animation: fadeUp 0.9s 0.1s ease both;
+  }
+  .hero-title em { color: var(--rust); font-style: italic; }
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 1.1rem;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 420px;
+    font-weight: 300;
+    animation: fadeUp 1s 0.2s ease both;
+  }
+  .hero-cta {
+    margin-top: 44px;
+    display: flex; gap: 16px; align-items: center;
+    animation: fadeUp 1s 0.35s ease both;
+  }
+  .btn-primary {
+    background: var(--rust);
+    color: #fff;
+    border: none;
+    padding: 16px 36px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    border-radius: 3px;
+    cursor: none;
+    transition: background 0.3s, transform 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--terracotta); transform: translateY(-2px); }
+  .btn-ghost {
+    color: var(--charcoal);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+    transition: color 0.3s;
+  }
+  .btn-ghost:hover { color: var(--rust); }
+  .btn-ghost::after { content: '→'; transition: transform 0.3s; }
+  .btn-ghost:hover::after { transform: translateX(4px); }
+
+  .hero-float {
+    position: absolute;
+    right: 6vw; top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    animation: fadeUp 1s 0.5s ease both;
+  }
+  .float-card {
+    width: 180px; height: 180px;
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 4rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    transition: transform 0.4s ease, box-shadow 0.4s;
+    cursor: none;
+  }
+  .float-card:nth-child(1) { background: #FDE8D5; margin-top: 40px; }
+  .float-card:nth-child(2) { background: #D5EDD8; }
+  .float-card:nth-child(3) { background: #FAF0C8; }
+  .float-card:nth-child(4) { background: #F0D5E8; margin-top: -40px; }
+  .float-card:hover { transform: scale(1.08) rotate(-2deg); box-shadow: 0 30px 80px rgba(0,0,0,0.18); }
+
+  /* MARQUEE */
+  .marquee-section {
+    background: var(--rust);
+    padding: 18px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee 25s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: rgba(255,255,255,0.85);
+    padding: 0 40px;
+  }
+  .marquee-dot { color: var(--gold); font-style: normal; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* SECTION BASE */
+  section { padding: 100px 56px; }
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(34px, 4vw, 58px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--deep-brown);
+    letter-spacing: -0.02em;
+  }
+
+  /* CATEGORIES */
+  #categories { background: var(--warm-white); }
+  .cats-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 56px; }
+  .cats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+  .cat-card {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 36px 20px 28px;
+    text-align: center;
+    cursor: none;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    border: 1.5px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .cat-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--rust);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    z-index: 0;
+  }
+  .cat-card:hover::before { transform: scaleY(1); }
+  .cat-card:hover .cat-label, .cat-card:hover .cat-count { color: rgba(255,255,255,0.8); }
+  .cat-card:hover .cat-name { color: #fff; }
+  .cat-icon { font-size: 3rem; margin-bottom: 16px; position: relative; z-index: 1; transition: transform 0.4s; }
+  .cat-card:hover .cat-icon { transform: scale(1.2) rotate(-5deg); }
+  .cat-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--deep-brown);
+    position: relative; z-index: 1;
+    transition: color 0.4s;
+  }
+  .cat-count { font-size: 0.78rem; color: var(--muted); margin-top: 6px; position: relative; z-index: 1; transition: color 0.4s; }
+
+  /* FEATURED RECIPES */
+  #recipes { background: var(--cream); }
+  .filter-bar {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 44px;
+  }
+  .filter-btn {
+    padding: 9px 22px;
+    border-radius: 100px;
+    border: 1.5px solid #D5CFC4;
+    background: transparent;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: none;
+    transition: all 0.3s;
+    letter-spacing: 0.02em;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--rust); border-color: var(--rust); color: #fff;
+  }
+  .recipes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+  .recipe-card {
+    background: var(--warm-white);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1), box-shadow 0.4s;
+    cursor: none;
+    position: relative;
+  }
+  .recipe-card:hover { transform: translateY(-10px); box-shadow: 0 40px 80px rgba(44,26,14,0.14); }
+  .recipe-img {
+    width: 100%; height: 220px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .recipe-badge {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--ochre);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+  }
+  .recipe-fav {
+    position: absolute; top: 16px; left: 16px;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    cursor: none;
+    transition: transform 0.3s, background 0.3s;
+    backdrop-filter: blur(6px);
+    border: none;
+  }
+  .recipe-fav:hover { transform: scale(1.15); background: #fff; }
+  .recipe-fav.liked { background: #FFE8E8; }
+  .recipe-body { padding: 24px; }
+  .recipe-meta {
+    display: flex; gap: 16px; margin-bottom: 12px;
+  }
+  .recipe-meta span {
+    font-size: 0.75rem; color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .recipe-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--deep-brown);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .recipe-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+  .recipe-footer {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .recipe-author { display: flex; align-items: center; gap: 10px; }
+  .author-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .author-name { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+  .recipe-rating { color: var(--ochre); font-size: 0.85rem; font-weight: 600; }
+
+  /* SEARCH */
+  #search { background: var(--deep-brown); padding: 80px 56px; }
+  .search-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+  .search-inner .section-label { color: var(--gold); }
+  .search-inner .section-title { color: var(--cream); margin-bottom: 36px; }
+  .search-box {
+    display: flex;
+    background: var(--cream);
+    border-radius: 100px;
+    padding: 8px 8px 8px 28px;
+    align-items: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    transition: box-shadow 0.3s;
+  }
+  .search-box:focus-within { box-shadow: 0 20px 80px rgba(193,68,14,0.3); }
+  .search-box input {
+    flex: 1; border: none; background: transparent;
+    font-size: 1rem; color: var(--charcoal);
+    font-family: 'DM Sans', sans-serif;
+    outline: none; padding: 8px 0;
+  }
+  .search-box input::placeholder { color: var(--muted); }
+  .search-btn {
+    background: var(--rust); color: #fff;
+    border: none; border-radius: 100px;
+    padding: 14px 32px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: none;
+    transition: background 0.3s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .search-btn:hover { background: var(--terracotta); }
+  .search-tags { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .search-tag {
+    background: rgba(255,255,255,0.08);
+    color: rgba(245,239,224,0.7);
+    font-size: 0.78rem;
+    padding: 6px 16px;
+    border-radius: 100px;
+    border: 1px solid rgba(255,255,255,0.12);
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .search-tag:hover { background: var(--rust); color: #fff; border-color: var(--rust); }
+  .search-results {
+    margin-top: 32px; text-align: left;
+    background: var(--cream); border-radius: 16px; overflow: hidden;
+    max-height: 0; transition: max-height 0.5s ease;
+  }
+  .search-results.open { max-height: 400px; }
+  .search-result-item {
+    padding: 16px 24px;
+    display: flex; align-items: center; gap: 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    cursor: none;
+    transition: background 0.2s;
+  }
+  .search-result-item:hover { background: #EDE8DF; }
+  .result-icon { font-size: 2rem; }
+  .result-name { font-size: 0.95rem; font-weight: 600; color: var(--deep-brown); }
+  .result-cat { font-size: 0.78rem; color: var(--muted); }
+
+  /* NEWSLETTER */
+  #newsletter { background: var(--sage); text-align: center; padding: 80px 56px; }
+  #newsletter .section-label { color: rgba(255,255,255,0.7); }
+  #newsletter .section-title { color: #fff; margin-bottom: 12px; }
+  .newsletter-sub { color: rgba(255,255,255,0.75); margin-bottom: 36px; font-size: 1rem; max-width: 420px; margin-left: auto; margin-right: auto; }
+  .newsletter-form { display: flex; gap: 12px; max-width: 480px; margin: 0 auto; }
+  .newsletter-form input {
+    flex: 1; padding: 16px 24px;
+    border: none; border-radius: 100px;
+    font-size: 0.95rem; font-family: 'DM Sans', sans-serif;
+    outline: none; background: rgba(255,255,255,0.9);
+    color: var(--charcoal);
+  }
+  .newsletter-form button {
+    background: var(--deep-brown); color: var(--cream);
+    border: none; padding: 16px 32px; border-radius: 100px;
+    font-size: 0.9rem; font-weight: 500;
+    cursor: none; transition: background 0.3s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .newsletter-form button:hover { background: var(--rust); }
+  .newsletter-success {
+    display: none; color: #fff;
+    font-size: 1.1rem; margin-top: 16px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--charcoal);
+    color: rgba(245,239,224,0.5);
+    padding: 48px 56px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--cream);
+    font-weight: 900;
+  }
+  .footer-logo span { color: var(--rust); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--charcoal); color: var(--cream);
+    padding: 14px 28px; border-radius: 100px;
+    font-size: 0.9rem; z-index: 9997;
+    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1);
+    pointer-events: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(26,26,24,0.7);
+    z-index: 500;
+    display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--warm-white);
+    border-radius: 20px;
+    padding: 48px;
+    max-width: 600px; width: 90%;
+    position: relative;
+    animation: fadeUp 0.4s ease;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px;
+    background: none; border: none; font-size: 1.4rem;
+    cursor: none; color: var(--muted);
+  }
+  .modal-emoji { font-size: 4rem; margin-bottom: 20px; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--deep-brown); margin-bottom: 8px; }
+  .modal-meta { display: flex; gap: 20px; margin-bottom: 20px; }
+  .modal-meta span { font-size: 0.85rem; color: var(--muted); }
+  .modal-ingredients { margin: 20px 0; }
+  .modal-ingredients h4 { font-weight: 600; margin-bottom: 12px; color: var(--deep-brown); }
+  .modal-ingredients ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .modal-ingredients li {
+    background: var(--cream); padding: 6px 14px;
+    border-radius: 100px; font-size: 0.82rem; color: var(--muted);
+  }
+  .modal-steps h4 { font-weight: 600; margin-bottom: 12px; color: var(--deep-brown); }
+  .step-item { display: flex; gap: 14px; margin-bottom: 14px; }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--rust); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+  }
+  .step-text { font-size: 0.88rem; color: var(--muted); line-height: 1.6; padding-top: 4px; }
+
+  @media (max-width: 900px) {
+    nav { padding: 18px 24px; }
+    section { padding: 70px 24px; }
+    #hero { padding: 120px 24px 80px; }
+    .cats-grid { grid-template-columns: repeat(3, 1fr); }
+    .recipes-grid { grid-template-columns: 1fr 1fr; }
+    .hero-float { display: none; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+  @media (max-width: 600px) {
+    .cats-grid { grid-template-columns: 1fr 1fr; }
+    .recipes-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .newsletter-form { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">FE<span>A</span>ST</div>
+  <ul class="nav-links">
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#recipes">Recipes</a></li>
+    <li><a href="#search">Search</a></li>
+    <li><a href="#newsletter">Newsletter</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-text">FEAST</div>
+  <div class="hero-content">
+    <div class="hero-tag">✦ A Culinary Journey</div>
+    <h1 class="hero-title">Cook with<br><em>Passion</em><br>& Soul.</h1>
+    <p class="hero-sub">Discover recipes that tell stories. From grandma's kitchen to world-class chefs — every dish holds a universe of flavour.</p>
+    <div class="hero-cta">
+      <a href="#recipes" class="btn-primary">Explore Recipes</a>
+      <a href="#search" class="btn-ghost">Find a dish</a>
+    </div>
+  </div>
+  <div class="hero-float">
+    <div class="float-card">🍝</div>
+    <div class="float-card">🥗</div>
+    <div class="float-card">🍜</div>
+    <div class="float-card">🥧</div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">Pasta Carbonara</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Pad Thai</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Butter Chicken</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Crème Brûlée</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Sushi Rolls</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Beef Wellington</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Tacos al Pastor</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Ramen</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Baklava</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Pasta Carbonara</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Pad Thai</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Butter Chicken</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Crème Brûlée</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Sushi Rolls</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Beef Wellington</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Tacos al Pastor</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Ramen</span><span class="marquee-dot"> ✦ </span>
+    <span class="marquee-item">Baklava</span><span class="marquee-dot"> ✦ </span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="cats-header reveal">
+    <div>
+      <p class="section-label">Browse by Type</p>
+      <h2 class="section-title">What are you<br>craving today?</h2>
+    </div>
+  </div>
+  <div class="cats-grid">
+    <div class="cat-card reveal" onclick="filterRecipes('Italian')">
+      <div class="cat-icon">🍝</div>
+      <div class="cat-name">Italian</div>
+      <div class="cat-count">48 recipes</div>
+    </div>
+    <div class="cat-card reveal" onclick="filterRecipes('Asian')">
+      <div class="cat-icon">🥢</div>
+      <div class="cat-name">Asian</div>
+      <div class="cat-count">62 recipes</div>
+    </div>
+    <div class="cat-card reveal" onclick="filterRecipes('Indian')">
+      <div class="cat-icon">🍛</div>
+      <div class="cat-name">Indian</div>
+      <div class="cat-count">39 recipes</div>
+    </div>
+    <div class="cat-card reveal" onclick="filterRecipes('Desserts')">
+      <div class="cat-icon">🍰</div>
+      <div class="cat-name">Desserts</div>
+      <div class="cat-count">55 recipes</div>
+    </div>
+    <div class="cat-card reveal" onclick="filterRecipes('Healthy')">
+      <div class="cat-icon">🥗</div>
+      <div class="cat-name">Healthy</div>
+      <div class="cat-count">71 recipes</div>
+    </div>
+  </div>
+</section>
+
+<!-- RECIPES -->
+<section id="recipes">
+  <div class="reveal" style="margin-bottom:12px;">
+    <p class="section-label">Hand-picked for you</p>
+    <h2 class="section-title">Featured Recipes</h2>
+  </div>
+  <div class="filter-bar reveal">
+    <button class="filter-btn active" onclick="setFilter(this,'All')">All</button>
+    <button class="filter-btn" onclick="setFilter(this,'Italian')">Italian</button>
+    <button class="filter-btn" onclick="setFilter(this,'Asian')">Asian</button>
+    <button class="filter-btn" onclick="setFilter(this,'Indian')">Indian</button>
+    <button class="filter-btn" onclick="setFilter(this,'Desserts')">Desserts</button>
+    <button class="filter-btn" onclick="setFilter(this,'Healthy')">Healthy</button>
+  </div>
+  <div class="recipes-grid" id="recipesGrid"></div>
+</section>
+
+<!-- SEARCH -->
+<section id="search">
+  <div class="search-inner">
+    <p class="section-label reveal">Find Anything</p>
+    <h2 class="section-title reveal">Search 500+<br>delicious recipes</h2>
+    <div class="search-box reveal" style="margin-top:36px;">
+      <input type="text" id="searchInput" placeholder="e.g. pasta, chocolate cake, vegan..." oninput="handleSearch()" onkeydown="if(event.key==='Enter')handleSearch()">
+      <button class="search-btn" onclick="handleSearch()">Search</button>
+    </div>
+    <div class="search-tags reveal">
+      <span class="search-tag" onclick="quickSearch('Pasta')">Pasta</span>
+      <span class="search-tag" onclick="quickSearch('Chicken')">Chicken</span>
+      <span class="search-tag" onclick="quickSearch('Vegan')">Vegan</span>
+      <span class="search-tag" onclick="quickSearch('Chocolate')">Chocolate</span>
+      <span class="search-tag" onclick="quickSearch('Rice')">Rice</span>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter">
+  <div class="reveal">
+    <p class="section-label">Stay in the loop</p>
+    <h2 class="section-title">Recipes in your inbox,<br>every week.</h2>
+    <p class="newsletter-sub">No spam, just gorgeous food — curated weekly by our chefs around the globe.</p>
+    <div class="newsletter-form">
+      <input type="email" id="emailInput" placeholder="your@email.com">
+      <button onclick="subscribeNewsletter()">Subscribe</button>
+    </div>
+    <div class="newsletter-success" id="newsletterSuccess">🎉 You're in! Welcome to the FEAST family.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">FE<span>A</span>ST</div>
+  <div>© 2026 FEAST. Crafted with love & hunger.</div>
+  <div style="display:flex;gap:20px;">
+    <span style="cursor:none;transition:color 0.3s;" onmouseover="this.style.color='#C1440E'" onmouseout="this.style.color=''">Privacy</span>
+    <span style="cursor:none;transition:color 0.3s;" onmouseover="this.style.color='#C1440E'" onmouseout="this.style.color=''">Terms</span>
+    <span style="cursor:none;transition:color 0.3s;" onmouseover="this.style.color='#C1440E'" onmouseout="this.style.color=''">Contact</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="recipeModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalInner"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">❤️ Added to favourites!</div>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+    ring.style.left = mouseX + 'px';
+    ring.style.top = mouseY + 'px';
+  });
+  document.querySelectorAll('a,button,.cat-card,.recipe-card,.float-card,.filter-btn,.search-tag,.search-result-item,.recipe-fav').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.classList.add('hovered'); ring.classList.add('hovered'); });
+    el.addEventListener('mouseleave', () => { cursor.classList.remove('hovered'); ring.classList.remove('hovered'); });
+  });
+
+  // DATA
+  const recipes = [
+    { id:1, name:'Pasta Carbonara', emoji:'🍝', cat:'Italian', time:'25 min', level:'Easy', rating:'4.9', desc:'Silky eggs, crispy guanciale, Pecorino Romano — Rome in every bite.', author:'🧑‍🍳', authorName:'Chef Marco', badge:'Classic', ingredients:['Spaghetti 200g','Guanciale 100g','Egg yolks 3','Pecorino Romano 60g','Black pepper','Salt'], steps:['Boil pasta in salted water until al dente.','Fry guanciale until crispy golden.','Whisk yolks with grated Pecorino and cracked pepper.','Off the heat, toss pasta with guanciale, then egg mix.','Add pasta water to loosen. Serve immediately.'] },
+    { id:2, name:'Pad Thai', emoji:'🍜', cat:'Asian', time:'30 min', level:'Medium', rating:'4.7', desc:'Wok-fried rice noodles with tamarind, peanuts and lime.', author:'👩‍🍳', authorName:'Chef Nida', badge:'Popular', ingredients:['Rice noodles 200g','Tofu 150g','Eggs 2','Bean sprouts','Peanuts','Tamarind paste','Fish sauce','Lime'], steps:['Soak noodles in warm water 20 min.','Fry tofu until golden.','Add noodles, tamarind, fish sauce, palm sugar.','Push aside, scramble eggs in wok.','Toss together, top with peanuts, lime, sprouts.'] },
+    { id:3, name:'Butter Chicken', emoji:'🍛', cat:'Indian', time:'50 min', level:'Medium', rating:'4.8', desc:'Tender chicken in a velvety tomato-cream sauce with aromatic spices.', author:'👨‍🍳', authorName:'Chef Arjun', badge:'Favourite', ingredients:['Chicken 500g','Butter 3 tbsp','Tomatoes 4','Cream 100ml','Garam masala','Ginger-garlic paste','Kashmiri chili'], steps:['Marinate chicken in yogurt, spices 2 hrs.','Grill or pan-sear until charred.','Cook onions, ginger-garlic, tomatoes into thick masala.','Blend sauce smooth, add cream and butter.','Add chicken, simmer 15 min. Garnish coriander.'] },
+    { id:4, name:'Crème Brûlée', emoji:'🍮', cat:'Desserts', time:'60 min', level:'Hard', rating:'4.9', desc:'Velvet vanilla custard beneath a crisp caramel crust. Pure elegance.', author:'👩‍🍳', authorName:'Chef Sophie', badge:'', ingredients:['Egg yolks 5','Heavy cream 500ml','Vanilla bean 1','Sugar 100g','Extra sugar to brulee'], steps:['Heat cream with vanilla until just simmering.','Whisk yolks and sugar until pale.','Temper cream into yolks slowly.','Strain, pour into ramekins, bake 325°F 35 min.','Cool, refrigerate. Brulee sugar before serving.'] },
+    { id:5, name:'Avocado Buddha Bowl', emoji:'🥗', cat:'Healthy', time:'15 min', level:'Easy', rating:'4.6', desc:'Nourishing grains, roasted veg, tahini drizzle — vibrant and filling.', author:'🧑‍🍳', authorName:'Chef Lea', badge:'Vegan', ingredients:['Quinoa 1 cup','Avocado 1','Chickpeas 200g','Cherry tomatoes','Cucumber','Tahini','Lemon','Cumin'], steps:['Cook quinoa, let cool slightly.','Roast chickpeas with cumin and paprika.','Slice avocado, cucumber, halve tomatoes.','Arrange everything over quinoa in bowl.','Drizzle tahini + lemon dressing, serve fresh.'] },
+    { id:6, name:'Mango Sticky Rice', emoji:'🥭', cat:'Desserts', time:'40 min', level:'Easy', rating:'4.8', desc:'Thai sweet sticky rice with coconut milk and ripe fresh mango.', author:'👨‍🍳', authorName:'Chef Priya', badge:'', ingredients:['Glutinous rice 2 cups','Coconut milk 400ml','Mango 2','Sugar 4 tbsp','Salt pinch'], steps:['Soak rice 4 hrs, steam 20 min.','Heat coconut milk with sugar and salt.','Pour coconut sauce over steamed rice, let absorb.','Slice mango into fan.','Serve rice with mango, drizzle extra coconut milk.'] },
+    { id:7, name:'Margherita Pizza', emoji:'🍕', cat:'Italian', time:'45 min', level:'Medium', rating:'4.7', desc:'Neapolitan-style dough, San Marzano tomatoes, fresh buffalo mozzarella.', author:'👩‍🍳', authorName:'Chef Giulia', badge:'', ingredients:['Pizza dough','San Marzano tomatoes','Buffalo mozzarella','Fresh basil','Olive oil','Salt'], steps:['Stretch dough thin on floured surface.','Spread crushed tomatoes, season with salt.','Tear mozzarella over sauce.','Bake in hot oven 500°F 8-10 min.','Finish with fresh basil and olive oil drizzle.'] },
+    { id:8, name:'Miso Ramen', emoji:'🍜', cat:'Asian', time:'90 min', level:'Hard', rating:'4.9', desc:'Deep umami broth, chewy noodles, soft egg, and chashu pork.', author:'🧑‍🍳', authorName:'Chef Kenji', badge:'Chef\'s Pick', ingredients:['Ramen noodles','Miso paste 3 tbsp','Pork belly 300g','Soft boiled eggs 2','Corn','Nori','Green onion','Chicken stock 1L'], steps:['Braise pork belly in soy, mirin, sake 2 hrs.','Soft boil eggs, marinate in tare.','Simmer chicken stock, whisk in miso.','Cook noodles, place in deep bowl with hot broth.','Top with sliced pork, egg, corn, nori, green onion.'] },
+    { id:9, name:'Dal Tadka', emoji:'🫘', cat:'Indian', time:'35 min', level:'Easy', rating:'4.7', desc:'Comforting yellow lentils tempered with cumin, garlic and dried chilies.', author:'👩‍🍳', authorName:'Chef Meena', badge:'', ingredients:['Yellow lentils 1 cup','Tomatoes 2','Onion 1','Cumin seeds','Dried red chilies','Garlic 4 cloves','Ghee 2 tbsp','Turmeric','Garam masala'], steps:['Pressure cook lentils with turmeric until soft.','Sauté onions until golden, add tomatoes and spices.','Mix tomato masala into lentils, simmer 10 min.','Heat ghee in small pan, fry cumin, garlic, chilies.','Pour tadka over dal, garnish with coriander.'] },
+  ];
+
+  let currentFilter = 'All';
+  let favourites = new Set();
+
+  function renderRecipes(filter) {
+    const grid = document.getElementById('recipesGrid');
+    const filtered = filter === 'All' ? recipes : recipes.filter(r => r.cat === filter);
+    grid.innerHTML = filtered.map(r => `
+      <div class="recipe-card" onclick="openModal(${r.id})">
+        <div class="recipe-img" style="background:${getBg(r.cat)}">
+          ${r.emoji}
+          ${r.badge ? `<span class="recipe-badge">${r.badge}</span>` : ''}
+          <button class="recipe-fav ${favourites.has(r.id)?'liked':''}" onclick="toggleFav(event,${r.id})">
+            ${favourites.has(r.id)?'❤️':'🤍'}
+          </button>
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-meta">
+            <span>⏱ ${r.time}</span>
+            <span>📊 ${r.level}</span>
+            <span>🍽 ${r.cat}</span>
+          </div>
+          <h3 class="recipe-name">${r.name}</h3>
+          <p class="recipe-desc">${r.desc}</p>
+          <div class="recipe-footer">
+            <div class="recipe-author">
+              <div class="author-avatar">${r.author}</div>
+              <span class="author-name">${r.authorName}</span>
+            </div>
+            <span class="recipe-rating">★ ${r.rating}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    // Re-attach hover cursor
+    document.querySelectorAll('.recipe-card,.recipe-fav').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.classList.add('hovered'); ring.classList.add('hovered'); });
+      el.addEventListener('mouseleave', () => { cursor.classList.remove('hovered'); ring.classList.remove('hovered'); });
+    });
+  }
+
+  function getBg(cat) {
+    const m = {Italian:'#FDE8D5',Asian:'#D5EDD8',Indian:'#FAF0C8',Desserts:'#F0D5E8',Healthy:'#D5EDF0'};
+    return m[cat] || '#F5EFE0';
+  }
+
+  function setFilter(btn, filter) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = filter;
+    renderRecipes(filter);
+  }
+
+  function filterRecipes(cat) {
+    document.getElementById('recipes').scrollIntoView({behavior:'smooth'});
+    setTimeout(() => {
+      const btn = [...document.querySelectorAll('.filter-btn')].find(b => b.textContent === cat);
+      if (btn) setFilter(btn, cat);
+    }, 500);
+  }
+
+  function toggleFav(e, id) {
+    e.stopPropagation();
+    if (favourites.has(id)) {
+      favourites.delete(id);
+    } else {
+      favourites.add(id);
+      showToast('❤️ Added to favourites!');
+    }
+    renderRecipes(currentFilter);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // MODAL
+  function openModal(id) {
+    const r = recipes.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('modalInner').innerHTML = `
+      <div class="modal-emoji">${r.emoji}</div>
+      <h2 class="modal-title">${r.name}</h2>
+      <div class="modal-meta">
+        <span>⏱ ${r.time}</span>
+        <span>📊 ${r.level}</span>
+        <span>★ ${r.rating}</span>
+        <span>🍽 ${r.cat}</span>
+      </div>
+      <p style="color:var(--muted);line-height:1.6;margin-bottom:20px;">${r.desc}</p>
+      <div class="modal-ingredients">
+        <h4>Ingredients</h4>
+        <ul>${r.ingredients.map(i => `<li>${i}</li>`).join('')}</ul>
+      </div>
+      <div class="modal-steps">
+        <h4>Method</h4>
+        ${r.steps.map((s,i) => `<div class="step-item"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`).join('')}
+      </div>
+    `;
+    document.getElementById('recipeModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('recipeModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // SEARCH
+  const allSearchable = [
+    ...recipes.map(r => ({name:r.name, emoji:r.emoji, cat:r.cat, id:r.id})),
+    {name:'Chocolate Lava Cake', emoji:'🍫', cat:'Desserts'},
+    {name:'Vegan Poke Bowl', emoji:'🥣', cat:'Healthy'},
+    {name:'Chicken Tikka Masala', emoji:'🍗', cat:'Indian'},
+    {name:'Spring Rolls', emoji:'🥟', cat:'Asian'},
+    {name:'Tiramisu', emoji:'🍰', cat:'Italian'},
+  ];
+
+  function handleSearch() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const box = document.getElementById('searchResults');
+    if (!q) { box.classList.remove('open'); return; }
+    const results = allSearchable.filter(r => r.name.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q));
+    if (results.length === 0) {
+      box.innerHTML = `<div class="search-result-item"><div class="result-icon">🔍</div><div><div class="result-name">No results found</div><div class="result-cat">Try a different keyword</div></div></div>`;
+    } else {
+      box.innerHTML = results.map(r => `
+        <div class="search-result-item" onclick="${r.id ? `openModal(${r.id})` : ''}">
+          <div class="result-icon">${r.emoji}</div>
+          <div>
+            <div class="result-name">${r.name}</div>
+            <div class="result-cat">${r.cat}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    box.classList.add('open');
+  }
+
+  function quickSearch(q) {
+    document.getElementById('searchInput').value = q;
+    handleSearch();
+  }
+
+  // NEWSLETTER
+  function subscribeNewsletter() {
+    const val = document.getElementById('emailInput').value;
+    if (!val || !val.includes('@')) { showToast('Please enter a valid email!'); return; }
+    document.querySelector('.newsletter-form').style.display = 'none';
+    document.getElementById('newsletterSuccess').style.display = 'block';
+    showToast('🎉 Welcome to FEAST!');
+  }
+
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, {threshold: 0.12});
+  reveals.forEach(r => observer.observe(r));
+
+  // INIT
+  renderRecipes('All');
+
+  // Floating cards subtle animation
+  const floatCards = document.querySelectorAll('.float-card');
+  floatCards.forEach((c, i) => {
+    c.style.animationDelay = `${i * 0.15}s`;
+    let startY = (i % 2 === 0 ? 1 : -1) * 6;
+    let pos = 0, dir = 1;
+    setInterval(() => {
+      pos += 0.015 * dir;
+      if (Math.abs(pos) > 1) dir *= -1;
+      c.style.transform = `translateY(${startY * pos + startY}px)`;
+    }, 16);
+  });
+
+  // Keyboard close modal
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
